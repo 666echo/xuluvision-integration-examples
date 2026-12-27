@@ -1,0 +1,14 @@
+{
+  "type": "alert_record",
+  "event_type": "contactless_attendance",
+  "event_id": "demo-event-002",
+  "alert_record_id": "",
+  "camera_id": "demo-camera-02",
+  "event_name": "无感考勤",
+  "timestamp": "2026-06-01 14:02:03",
+  "attendance": {
+    "event_id": "demo-event-002",
+    "direction": "enter",
+    "recognition_status": "review"
+  }
+}

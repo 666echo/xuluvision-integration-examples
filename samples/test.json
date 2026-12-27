@@ -1,0 +1,7 @@
+{
+  "type": "alert_scheme_test",
+  "alert_record_id": "",
+  "message": "test",
+  "scheme_id": "demo-http",
+  "timestamp": "2026-06-01 14:00:00"
+}

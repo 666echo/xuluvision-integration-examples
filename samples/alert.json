@@ -1,0 +1,28 @@
+{
+  "type": "alert_record",
+  "schema_version": 2,
+  "alert_record_id": "demo-alert-001",
+  "camera_location": "装卸区东侧",
+  "data": {
+    "camera_id": "demo-camera-03",
+    "camera_name": "装卸区 03",
+    "camera_location": "装卸区东侧",
+    "event_type": "region_intrusion",
+    "event_name": "区域入侵",
+    "event_source": "person_expand",
+    "class_name": "person",
+    "class_name_ch": "行人",
+    "score": 0.93,
+    "timestamp": "2026-06-01 14:01:05",
+    "description": "有人进入装卸作业区",
+    "target_box": {
+      "primary": { "class_id": 0, "track_id": 12, "score": 0.93, "box_abs": [320, 100, 505, 540] },
+      "secondary": [],
+      "tertiary": []
+    },
+    "site": "demo-warehouse"
+  },
+  "custom_fields": { "site": "demo-warehouse" },
+  "original_image_base64": "",
+  "drawn_image_base64": ""
+}

@@ -1,0 +1,20 @@
+{
+  "type": "alert_media_ready",
+  "alert_record_id": "demo-alert-001",
+  "object_storage": {
+    "enabled": true,
+    "push_scheme_id": "demo-http",
+    "status": "partial",
+    "objects": [
+      {
+        "media_type": "drawn_image",
+        "object_key": "demo/001-drawn.jpg",
+        "url": "https://media.example.com/demo/001-drawn.jpg",
+        "content_type": "image/jpeg"
+      }
+    ],
+    "uploaded_count": 1,
+    "pending_count": 1,
+    "failed_count": 0
+  }
+}
