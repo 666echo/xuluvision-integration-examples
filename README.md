@@ -1,8 +1,51 @@
-# 旭鹿科技 · AI 视频分析告警对接示例
+# 旭鹿科技 · AI 监控盒子选型与视频告警对接
+
+[官网在线试算](https://deernn.com/hardware#sizing) · [离线网页](sizing.html) · [Python 选型](sizing.py) · [本地告警演示](#本地演示)
+
+**同样分析 16 路摄像头，为什么有时需要两台盒子？** 如果只把 4 路带检测框的实时画面送到大屏，参考方案是 1 台 16 路盒子。如果 16 路都要持续输出，单台 24 路盒子也只能输出 12 路，参考方案就变成 2 台 8 路盒子。只发送告警截图不占这里的推流路数。
+
+## AI 监控盒子选型计算器
+
+打开 [sizing.html](sizing.html)，在 GitHub 文件页点击 **Download raw file**，下载后用浏览器打开。单文件，不用启动服务，也不上传输入。切换「车间巡检」和「全量转推」查看差别，还可以下载包含试机记录栏的 TXT 询价清单。
+
+![16 路分析并输出 16 路标注视频：四档设备的分析、推流和总台数对照](sizing-preview.png)
+
+### 怎么算
+
+每次只算一个现场。输入同时分析的路数（1 至 9999）和其中需要标注推流的路数（0 至分析路数），每路最多输出一路标注视频。多个独立现场分别计算后再相加。
+
+| 旭鹿 RK3588 盒子单台分析路数 | 4 | 8 | 16 | 24 |
+| --- | ---: | ---: | ---: | ---: |
+| 单台标注推流上限 | 4 | 8 | 12 | 12 |
+
+每档所需台数 = `max(向上取整(分析路数 / 单台分析路数), 向上取整(推流路数 / 单台推流上限))`。只比较同档组机，先选台数少的，台数相同时选较小档位。机房服务器仅按分析路数对照 64、128、256、512 路，推流能力另行核定。
+
+这是[本系列的参考配置](https://deernn.com/hardware/rk3588-edge-box)，不是所有 RK3588 设备的通用上限，也不代表最低成本或实测吞吐。试机时请同时运行目标算法和标注推流，核对现场码流、检测频率和延迟。
+
+### Python 调用
+
+在仓库根目录运行，Python 3.10+，无需第三方依赖。两个位置参数依次为分析路数和标注推流路数，后者默认是 0。
+
+```bash
+python sizing.py 16 4
+python sizing.py 16 16 --json
+```
+
+```python
+from sizing import size_site
+
+plan = size_site(analyze=16, push=16)
+print(plan.count, plan.tier.channels)  # 2 台，每台 8 路
+print(plan.per_box, plan.per_push)     # 均分后单台最多分析 8 路、推流 8 路
+```
+
+运行 `python -m unittest discover -s tests -p "test_sizing.py"` 验证选型规则。装有 Node.js 时还会比对网页和 Python 的结果。
+
+## 视频告警对接示例
 
 **用 Python 把旭鹿 AI 边缘计算盒、AI 视频分析服务器的告警接到你的平台。**
 
-XuluVision integration examples for HTTP callbacks and MQTT subscribers.
+XuluVision: an offline RK3588 sizing calculator and Python examples for HTTP callbacks and MQTT subscribers.
 
 以仓库装卸区为例：摄像头拍到有人进入作业区，盒子识别后把事件发给你的系统。HTTP 超时重发不应多开一张工单，录像稍后上传也不应再开一张。这套示例演示从接收报文到写入 SQLite 的过程，不需要平台管理员凭证。
 

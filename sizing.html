@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>AI 监控盒子选型计算器 | 旭鹿科技 XuluVision</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0a192f;
+      --blue: #1755e8;
+      --muted: #53647c;
+      --line: #d6dfea;
+      font: 16px/1.6 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 75% 0, #e6effe, transparent 60%), #f5f6f4;
+      font-variant-numeric: tabular-nums;
+    }
+    * { box-sizing: border-box }
+    body { margin: auto; padding: 0 32px 32px; max-width: 1170px; min-height: 100vh }
+    header, footer, .line, .presets, .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+    header, footer, .line { justify-content: space-between }
+    header { padding: 24px 0; border-bottom: 1px solid var(--line) }
+    .brand { display: flex; align-items: center; gap: 10px; font: 750 22px "Segoe UI", sans-serif; letter-spacing: -.6px }
+    .brand svg { width: 31px; color: var(--blue) }
+    .offline { color: #265848; font-size: 14px }
+    .offline::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #17815c; margin-right: 8px }
+    h1, h2, p { margin: 0 }
+    h1 { margin: 34px 0 8px; font-size: clamp(27px, 3.7vw, 42px); line-height: 1.3; letter-spacing: -.02em }
+    h2 { font-size: 21px }
+    a { color: var(--blue); text-decoration: none; font-weight: 600 }
+    a:hover { text-decoration: underline }
+    button, input { font: inherit; color: inherit }
+    button { cursor: pointer; border-radius: 12px; font-weight: 650; border: 1px solid var(--line); background: transparent }
+    :focus-visible { outline: 3px solid #438eff; outline-offset: 3px }
+    .intro, .note, footer, .line span { color: var(--muted) }
+    .panel, .comparison { background: white; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; margin-top: 24px }
+    .panel { display: grid; grid-template-columns: 1fr 1.07fr; box-shadow: 0 14px 50px #14284a08 }
+    .inputs, .result, .comparison { padding: clamp(24px, 3.2vw, 36px); min-width: 0 }
+    .presets { gap: 8px; margin: 20px 0 24px }
+    .presets button { padding: 9px 15px; font-size: 15px; border-radius: 24px }
+    .presets button[aria-pressed="true"] { background: var(--blue); color: white; border-color: var(--blue) }
+    .presets button:hover { border-color: var(--blue) }
+    .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px }
+    label { font-size: 15px; font-weight: 650 }
+    input { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; font-size: 24px; line-height: 1.3; border: 1px solid #b9c9dc; border-radius: 12px }
+    input[aria-invalid="true"] { border-color: #b44022 }
+    .note { font-size: 15px; margin-top: 18px }
+    .result {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 24px; color: #d4e3ff;
+      background: repeating-radial-gradient(ellipse at 115% -58%, transparent 0 21px, #6ca1fc16 22px 23px),
+        radial-gradient(ellipse at 95% -10%, #265bd4, transparent 70%), #0b1c39;
+    }
+    .result h2 { font-size: 16px; color: #cfe1ff }
+    #answer { font-size: clamp(30px, 4.2vw, 52px); font-weight: 750; color: white; line-height: 1.3; margin: 15px 0 9px; letter-spacing: -.025em }
+    #distribution { font-size: 17px; font-weight: bold; color: white }
+    #reason { margin-top: 8px }
+    #warning { color: #ffddb7; font-size: 18px; margin-top: 20px }
+    .actions { gap: 14px 22px }
+    .actions button { padding: 11px 18px; color: var(--ink); background: white; border: none }
+    .actions button:hover { background: #e8f0ff }
+    .actions button:disabled { opacity: .45; cursor: default }
+    .actions a { color: white }
+    .line { margin-bottom: 14px; gap: 4px 18px }
+    .line span, footer { font-size: 14px }
+    .comparison { padding-top: 24px; padding-bottom: 24px }
+    table { border-spacing: 0; width: 100%; text-align: right; font-size: 16px }
+    th, td { padding: 10px 15px; border-bottom: 1px solid #e7ecf1 }
+    thead th { color: var(--muted); font-size: 14px; font-weight: 500 }
+    th:first-child { text-align: left }
+    .choice > * { color: #1548be; font-weight: bold; background: #ebf2ff }
+    .choice th::after { content: "参考"; margin-left: 12px; font-size: 13px }
+    .comparison .note { margin-top: 14px }
+    footer { padding: 22px 0 }
+    @media (max-width: 870px) {
+      .panel { grid-template-columns: minmax(0,1fr) }
+      .presets { margin: 14px 0 }
+    }
+    @media (max-width: 560px) {
+      body { padding: 0 12px 16px }
+      header { padding: 16px 2px }
+      .brand { font-size: 19px }
+      .brand svg { width: 26px }
+      .offline { font-size: 13px }
+      h1 { margin-top: 22px }
+      .inputs, .result, .comparison { padding: 19px 16px }
+      .panel, .comparison { margin-top: 16px; border-radius: 18px }
+      .fields { gap: 8px }
+      label, .presets button, .actions, .line span, table { font-size: 14px }
+      .presets { gap: 5px }
+      .presets button { padding: 9px 10px }
+      .actions { gap: 14px }
+      .actions button { padding: 11px 13px }
+      .note { margin-top: 13px }
+      .result { gap: 17px }
+      th, td { padding: 10px 4px }
+      .choice th::after { display: block; margin: 0 }
+      thead th { font-size: 13px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 11V4h7m12 0h7v7M3 21v7h7m12 0h7v-7M11 11l10 10m0-10L11 21"/>
+      </svg>
+      XuluVision
+    </div>
+    <span class="offline">本地计算，不上传数据</span>
+  </header>
+  <main>
+    <h1>AI 监控盒子选型计算器</h1>
+    <p class="intro">同一个现场要配几台 RK3588？把视频分析和带框画面输出分开算。</p>
+    <noscript>请在浏览器中启用 JavaScript，无需联网。</noscript>
+    <section class="panel" aria-label="单个现场选型">
+      <div class="inputs">
+        <h2>现场需求</h2>
+        <div class="presets" role="group" aria-label="示例配置">
+          <button type="button" data-a="4" data-p="0">门店入口</button>
+          <button type="button" data-a="16" data-p="4">车间巡检</button>
+          <button type="button" data-a="16" data-p="16">全量转推</button>
+        </div>
+        <div class="fields">
+          <label>同时分析（路）<input id="analyze" type="number" min="1" max="9999" value="16" inputmode="numeric" required></label>
+          <label>其中标注推流（路）<input id="push" type="number" min="0" max="16" value="4" inputmode="numeric" required></label>
+        </div>
+        <p class="note">只计同时分析的摄像头。每路最多输出一路带框视频，发送告警截图不算推流。多个现场请分别计算。</p>
+      </div>
+      <div class="result">
+        <div role="status" aria-atomic="true">
+          <h2>旭鹿科技 · RK3588 边缘盒子参考方案</h2>
+          <p id="warning" hidden></p>
+          <div id="summary">
+            <p id="answer"></p>
+            <p id="distribution"></p>
+            <p id="reason"></p>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="download" disabled>下载询价清单 ↓</button>
+          <a href="https://deernn.com/hardware/rk3588-edge-box" target="_blank" rel="noopener noreferrer">查看硬件规格 ↗</a>
+        </div>
+      </div>
+    </section>
+    <section class="comparison" aria-labelledby="tiers">
+      <div class="line">
+        <h2 id="tiers">四档配置对照</h2>
+        <span>每档分别计算，取两项所需台数的较大值。</span>
+      </div>
+      <table aria-labelledby="tiers">
+        <thead><tr><th scope="col">单台档位</th><th scope="col">推流上限</th><th scope="col">按分析算</th><th scope="col">按推流算</th><th scope="col">需配台数</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="note" id="server"></p>
+      <p class="note">只比较同档设备。先选台数少的方案，台数相同再选较小档位。不代表最低价格或实际吞吐，需同时开启项目算法和推流试机。</p>
+    </section>
+  </main>
+  <footer>
+    <span>四川旭鹿科技有限公司 · MIT 开源示例</span>
+    <a href="https://deernn.com/hardware#sizing" target="_blank" rel="noopener noreferrer">官网选型与参数 ↗</a>
+  </footer>
+  <script id="sizing-core">
+    // Capacities are specific to these four product configurations, not the chip alone.
+    const tiers = [
+      { channels: 4, push: 4, ram: 4, storage: 64, ports: 1 },
+      { channels: 8, push: 8, ram: 8, storage: 64, ports: 1 },
+      { channels: 16, push: 12, ram: 16, storage: 128, ports: 2 },
+      { channels: 24, push: 12, ram: 16, storage: 128, ports: 2 }
+    ]
+
+    function sizeSite(analyze, push) {
+      if (!Number.isInteger(analyze) || analyze < 1 || analyze > 9999)
+        return { invalid: 'analyze', error: '请输入 1 至 9999 之间的整数作为分析路数。' }
+      if (!Number.isInteger(push) || push < 0 || push > analyze)
+        return { invalid: 'push', error: '推流路数应为 0 至 ' + analyze + ' 之间的整数。' }
+
+      const options = tiers.map(tier => {
+        const byInput = Math.ceil(analyze / tier.channels)
+        const byOutput = Math.ceil(push / tier.push)
+        return { tier, byInput, byOutput, count: Math.max(byInput, byOutput) }
+      })
+      const [best] = [...options].sort((a, b) => a.count - b.count || a.tier.channels - b.tier.channels)
+      const server = [64, 128, 256, 512].find(n => n >= analyze)
+      return {
+        analyze, push, best, options, server,
+        perBox: Math.ceil(analyze / best.count),
+        perPush: Math.ceil(push / best.count)
+      }
+    }
+  </script>
+  <script>
+    const el = id => document.getElementById(id)
+    const analyze = el('analyze')
+    const push = el('push')
+    const presets = document.querySelectorAll('.presets button')
+
+    function render() {
+      const a = analyze.valueAsNumber
+      const p = push.valueAsNumber
+      const plan = sizeSite(a, p)
+      push.max = plan.invalid === 'analyze' ? '9999' : String(a)
+      for (const button of presets) {
+        button.setAttribute('aria-pressed', String(a === Number(button.dataset.a) && p === Number(button.dataset.p)))
+      }
+      for (const field of [analyze, push])
+        field.setAttribute('aria-invalid', String(plan.invalid === field.id))
+      el('warning').textContent = plan.error || ''
+      el('warning').hidden = !plan.error
+      el('summary').hidden = !!plan.error
+      el('download').disabled = !!plan.error
+      el('rows').replaceChildren()
+      el('server').textContent = ''
+      if (plan.error) return
+
+      const { best, options, perBox, perPush, server } = plan
+      el('answer').textContent = best.count + ' 台 × ' + best.tier.channels + ' 路'
+      el('distribution').textContent = '均分后，单台最多分配 ' + perBox + ' 路分析、' + perPush + ' 路推流。'
+      const minInput = Math.min(...options.map(row => row.byInput))
+      el('reason').textContent = best.count > minInput
+        ? '只算分析需 ' + minInput + ' 台，但单台最多推流 12 路。按推流要求需要 ' + best.count + ' 台。'
+        : '该档单台支持 ' + best.tier.channels + ' 路分析、' + best.tier.push + ' 路标注推流。'
+      el('server').textContent = server
+        ? '视频已在机房汇聚？可对照 ' + server + ' 路服务器参考配置，推流能力需另行核定。'
+        : '超出单台服务器参考档位，需分组评估。'
+
+      for (const row of options) {
+        const tr = el('rows').insertRow()
+        if (row === best) tr.className = 'choice'
+        const label = document.createElement('th')
+        label.scope = 'row'
+        label.textContent = row.tier.channels + ' 路'
+        tr.append(label)
+        tr.insertCell().textContent = row.tier.push + ' 路'
+        for (const n of [row.byInput, row.byOutput, row.count])
+          tr.insertCell().textContent = n + ' 台'
+      }
+    }
+
+    function download() {
+      const plan = sizeSite(analyze.valueAsNumber, push.valueAsNumber)
+      if (plan.error) return
+      const { analyze: a, push: p, best: {tier} } = plan
+      const lines = [
+        '旭鹿科技 | RK3588 AI 边缘计算盒选型与询价清单',
+        '单个现场：同时分析 ' + a + ' 路，其中标注推流 ' + p + ' 路。',
+        '参考配置：' + el('answer').textContent + '。' + el('distribution').textContent,
+        '单台参考：' + tier.ram + ' GB DDR4，' + tier.storage + ' GB eMMC，千兆网口 × ' + tier.ports + '。',
+        el('reason').textContent, el('server').textContent,
+        '按同档设备的路数估算，不代表模型吞吐或最终报价。多现场请分别填写。',
+        '', '请补充项目条件',
+        '1. 摄像头或 NVR 型号、码流分辨率、编码与帧率：',
+        '2. 每路要检查的行为、检测频率、时段和区域：',
+        '3. 标注视频输出分辨率、帧率与目标平台：',
+        '4. 告警接收方式、现场联动与离线要求：',
+        '5. 硬件、模型授权、更新服务和现场适配请分别报价。',
+        '', '试机记录 | 同时开启约定任务与推流，逐路填写',
+        '点位 / 算法组合 / 应报次数 / 漏报 / 误报 / 端到端延迟 / 推流是否连续',
+        '选型依据：https://deernn.com/hardware#sizing',
+        '产品参数：https://deernn.com/hardware/rk3588-edge-box',
+        '项目咨询：guwen@deernn.com'
+      ]
+      const blob = new Blob(['\uFEFF', lines.join('\r\n')], { type: 'text/plain;charset=utf-8' })
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(blob)
+      link.download = '旭鹿科技-选型询价-' + a + '路分析-' + p + '路推流.txt'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    }
+
+    for (const field of [analyze, push]) field.addEventListener('input', render)
+    for (const button of presets) {
+      button.addEventListener('click', () => {
+        analyze.value = button.dataset.a
+        push.value = button.dataset.p
+        render()
+      })
+    }
+    el('download').addEventListener('click', download)
+    render()
+  </script>
+</body>
+</html>
